@@ -1,0 +1,100 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signed() {
+      return request.auth != null && request.auth.token.firebase.sign_in_provider == 'google.com';
+    }
+    function admin() {
+      return signed() && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+    function reviewer(surveyId) {
+      return signed() && exists(/databases/$(database)/documents/surveys/$(surveyId)/reviewers/$(request.auth.uid));
+    }
+    function text(v, min, max) {
+      return v is string && v.size() >= min && v.size() <= max;
+    }
+    function rating(v) { return v in ['1', '2', '3', '4', '5', 'NA']; }
+    function answersValid(a) {
+      return a is map
+        && a.keys().hasAll(['q01', 'q02', 'q03', 'q04', 'q05', 'q06', 'q07', 'q08', 'q09', 'q10', 'q11', 'q12', 'q13', 'q14', 'q15', 'q16', 'q17', 'q18', 'q19', 'q20', 'q21', 'q22', 'q23', 'q24', 'q25', 'q26'])
+        && a.keys().hasOnly(['q01', 'q02', 'q03', 'q04', 'q05', 'q06', 'q07', 'q08', 'q09', 'q10', 'q11', 'q12', 'q13', 'q14', 'q15', 'q16', 'q17', 'q18', 'q19', 'q20', 'q21', 'q22', 'q23', 'q24', 'q25', 'q26'])
+        && text(a.q01, 0, 250)
+        && text(a.q02, 1, 250)
+        && text(a.q03, 1, 250)
+        && text(a.q04, 1, 600)
+        && text(a.q05, 1, 600)
+        && text(a.q06, 1, 250)
+        && text(a.q07, 1, 600)
+        && text(a.q08, 1, 250)
+        && text(a.q09, 1, 600)
+        && text(a.q10, 0, 1800)
+        && text(a.q11, 1, 1800)
+        && text(a.q12, 1, 1800)
+        && text(a.q13, 1, 1800)
+        && text(a.q14, 1, 1800)
+        && text(a.q15, 1, 1800)
+        && text(a.q16, 1, 1800)
+        && text(a.q17, 1, 250)
+        && text(a.q18, 1, 250)
+        && text(a.q19, 1, 250)
+        && text(a.q20, 1, 250)
+        && text(a.q21, 1, 250)
+        && text(a.q22, 1, 250)
+        && text(a.q23, 1, 1800)
+        && text(a.q24, 0, 1800)
+        && text(a.q25, 1, 250)
+        && text(a.q26, 1, 250)
+        && rating(a.q18) && rating(a.q19) && rating(a.q20) && rating(a.q21) && rating(a.q22)
+        && a.q25 in ['Sim', 'Não', 'Sim, com ressalvas', 'Não sei avaliar']
+        && a.q26 == 'Sim';
+    }
+    function surveyValid(d) {
+      return d.keys().hasAll(['title','project','company','template','video','formVersion','status','createdAt','updatedAt'])
+        && d.keys().hasOnly(['title','project','company','template','video','formVersion','status','createdAt','updatedAt'])
+        && text(d.title,1,120) && text(d.project,1,100) && text(d.company,1,100)
+        && text(d.video,0,500)
+        && (d.video == '' || d.video.matches('https://.*'))
+        && d.template in ['ferplast','geral'] && d.formVersion == 1
+        && d.status in ['open','closed']
+        && d.createdAt is timestamp && d.updatedAt is timestamp;
+    }
+    match /admins/{uid} {
+      // Grant the first administrator only via the Firebase console.
+      allow get: if signed() && (request.auth.uid == uid || admin());
+      allow list: if admin();
+      allow write: if false;
+    }
+    match /surveys/{surveyId} {
+      // Authenticated people with the link can see only the campaign metadata, not responses.
+      allow get: if signed();
+      allow list: if admin();
+      allow create: if admin() && surveyValid(request.resource.data)
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time && request.resource.data.status == 'open';
+      allow update: if admin() && surveyValid(request.resource.data)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','updatedAt'])
+        && request.resource.data.updatedAt == request.time;
+      allow delete: if false;
+      match /reviewers/{uid} {
+        allow get: if signed() && (request.auth.uid == uid || admin());
+        allow list: if admin();
+        allow create, update: if admin() && request.resource.data.keys().hasOnly(['grantedAt'])
+          && request.resource.data.keys().hasAll(['grantedAt']) && request.resource.data.grantedAt == request.time;
+        allow delete: if admin();
+      }
+      match /responses/{uid} {
+        allow get: if signed() && (uid == request.auth.uid || admin() || reviewer(surveyId));
+        allow list: if admin() || reviewer(surveyId);
+        allow create: if signed() && uid == request.auth.uid
+          && get(/databases/$(database)/documents/surveys/$(surveyId)).data.status == 'open'
+          && request.resource.data.keys().hasAll(['answers','consent','formVersion','submittedAt'])
+          && request.resource.data.keys().hasOnly(['answers','consent','formVersion','submittedAt'])
+          && request.resource.data.consent == true && request.resource.data.formVersion == 1
+          && request.resource.data.submittedAt == request.time
+          && answersValid(request.resource.data.answers);
+        allow update, delete: if false;
+      }
+    }
+    match /{document=**} { allow read, write: if false; }
+  }
+}
