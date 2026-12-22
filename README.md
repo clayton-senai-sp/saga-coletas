@@ -1,4 +1,4 @@
-# SAGA Coletas — SENAI Alumínio
+# Coletas — SENAI Alumínio · Desafio de Ideias
 
 Aplicação web estática (HTML, CSS, JavaScript) com autenticação Google pelo Firebase Authentication e persistência no Cloud Firestore. Primeira pesquisa: Makko / AutoInject APS / Ferplast. Inclui modelo geral para pesquisas futuras. Não há dados fictícios nem respostas locais que sejam confundidas com registros reais.
 
@@ -50,4 +50,4 @@ Respondentes com o link autenticam-se e submetem uma resposta por UID/coleta. Po
 - `firebase.json`: opcional para uso com CLI e emuladores.
 - `surveys/{id}`: metadados da coleta; `responses/{uid}`: respostas e timestamp; `reviewers/{uid}`: autorização por coleta; `admins/{uid}`: administradores globais.
 
-A configuração do Firebase não foi preenchida; portanto a tela inicial sinaliza essa pendência, sem simular login ou gravação. A integração real precisa ser validada depois da criação do projeto e publicação das regras.
+O aplicativo está configurado para o projeto Firebase dedicado. A integração real deve ser validada antes da coleta de dados da empresa.
