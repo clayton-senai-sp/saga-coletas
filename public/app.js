@@ -11,7 +11,7 @@ const toast=msg=>{const t=$("#toast");t.textContent=msg;t.hidden=false;clearTime
 const link=(id,result=false)=>{let u=new URL(location.href);u.search="";u.hash="";u.searchParams.set("survey",id);if(result)u.searchParams.set("view","results");return u.toString()};
 const read=(...p)=>api.getDoc(api.doc(db,...p));
 const date=t=>t?.toDate?.().toLocaleString("pt-BR")||"—";
-const heading=(title,sub,action="")=>'<div class="toolbar"><div><div class="eyebrow">SAGA SENAI · PESQUISA COM STAKEHOLDERS</div><h1>'+esc(title)+'</h1><div class="muted">'+esc(sub)+'</div></div>'+action+'</div>';
+const heading=(title,sub,action="")=>'<div class="toolbar"><div><div class="eyebrow">SENAI Alumínio · Desafio de Ideias</div><h1>'+esc(title)+'</h1><div class="muted">'+esc(sub)+'</div></div>'+action+'</div>';
 const error=(msg)=>{app.innerHTML=heading("Não foi possível acessar esta coleta","Confira o link ou solicite acesso ao professor.")+'<div class="card"><p>'+esc(msg)+'</p><a class="secondary" href="./">Voltar ao início</a></div>'};
 const safeVideo=s=>{try{let u=new URL(s);return u.protocol==="https:"?u.href:""}catch{return ""}};
 const userCode=()=>'<div class="card"><h3>Seu código de acesso</h3><p class="muted">Compartilhe este identificador com o professor caso precise consultar resultados de uma equipe.</p><input id="uid" type="text" value="'+esc(user.uid)+'" readonly><div class="actions"><button class="ghost" id="copyuid">Copiar código</button></div></div>';
