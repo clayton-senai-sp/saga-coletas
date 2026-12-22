@@ -1,10 +1,9 @@
-// Cole aqui a configuração pública do app Web criada no Firebase Console.
-// Não utilize credenciais de conta de serviço ou chaves privadas.
+// Configuração pública do aplicativo Web do Firebase; segurança via Auth e Firestore Rules.
 export const firebaseConfig = {
-  apiKey: "",
-  authDomain: "",
-  projectId: "",
-  storageBucket: "",
-  messagingSenderId: "",
-  appId: ""
+  apiKey: "AIzaSyAuT3aH6quS1E_26sTDLQrUg31ZkBQLSU8",
+  authDomain: "saga-coletas-senai.firebaseapp.com",
+  projectId: "saga-coletas-senai",
+  storageBucket: "saga-coletas-senai.firebasestorage.app",
+  messagingSenderId: "784189354455",
+  appId: "1:784189354455:web:fdd5e6a5b3fe78e7851b92"
 };
